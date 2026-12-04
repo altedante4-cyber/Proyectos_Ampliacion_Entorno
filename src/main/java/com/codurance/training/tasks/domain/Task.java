@@ -1,10 +1,13 @@
 package com.codurance.training.tasks.domain;
 
+import java.util.Optional;
+
 public final class Task {
 
     private final TaskId id;
     private final TaskDescription description;
     private TaskStatus status;
+    private Deadline deadline;
 
     public Task(TaskId id, TaskDescription description) {
         this.id = id;
@@ -22,6 +25,14 @@ public final class Task {
 
     public TaskStatus status() {
         return status;
+    }
+
+    public Optional<Deadline> deadline() {
+        return Optional.ofNullable(deadline);
+    }
+
+    public void assignDeadline(Deadline deadline) {
+        this.deadline = deadline;
     }
 
     public void markDone() {

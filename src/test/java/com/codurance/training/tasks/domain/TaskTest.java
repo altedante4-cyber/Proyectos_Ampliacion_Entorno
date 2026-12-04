@@ -32,4 +32,21 @@ public final class TaskTest {
         assertThat(task.id(), is(new TaskId("abc")));
         assertThat(task.description(), is(new TaskDescription("buy milk")));
     }
+
+    @Test
+    public void has_no_deadline_by_default() {
+        Task task = new Task(new TaskId("abc"), new TaskDescription("buy milk"));
+
+        assertThat(task.deadline().isPresent(), is(false));
+    }
+
+    @Test
+    public void can_be_assigned_a_deadline() {
+        Task task = new Task(new TaskId("abc"), new TaskDescription("buy milk"));
+        Deadline deadline = new Deadline("2026-12-04");
+
+        task.assignDeadline(deadline);
+
+        assertThat(task.deadline().get(), is(deadline));
+    }
 }

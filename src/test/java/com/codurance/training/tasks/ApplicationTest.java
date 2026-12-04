@@ -78,8 +78,27 @@ public final class ApplicationTest {
                         + "  add task <project name> <task description>" + NL
                         + "  check <task ID>" + NL
                         + "  uncheck <task ID>" + NL
+                        + "  deadline <task ID> <date>" + NL
                         + NL
                         + "> "));
+    }
+
+    @Test
+    public void assigns_a_deadline_to_an_existing_task() {
+        assertThat(run("add project Home", "add task Home buy milk", "deadline 1 2026-12-04"),
+                is("> > > > "));
+    }
+
+    @Test
+    public void cannot_assign_a_deadline_to_an_unknown_task() {
+        assertThat(run("deadline 99 2026-12-04"),
+                is("> Could not find a task with an ID of 99." + NL + "> "));
+    }
+
+    @Test
+    public void reports_an_invalid_deadline() {
+        assertThat(run("add project Home", "add task Home buy milk", "deadline 1 04/12/2026"),
+                is("> > > The date \"04/12/2026\" is not valid." + NL + "> "));
     }
 
     @Test

@@ -3,10 +3,13 @@ package com.codurance.training.tasks.infrastructure.console;
 import com.codurance.training.tasks.application.AddProject;
 import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
+import com.codurance.training.tasks.application.SetDeadline;
 import com.codurance.training.tasks.application.ShowTasks;
 import com.codurance.training.tasks.application.UncheckTask;
 import com.codurance.training.tasks.application.dto.ProjectView;
 import com.codurance.training.tasks.application.dto.TaskView;
+import com.codurance.training.tasks.domain.Deadline;
+import com.codurance.training.tasks.domain.InvalidDeadlineException;
 import com.codurance.training.tasks.domain.InvalidTaskIdException;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.ProjectNotFoundException;
@@ -23,6 +26,7 @@ public final class CommandDispatcher {
     private final AddTask addTaskUseCase;
     private final CheckTask checkTaskUseCase;
     private final UncheckTask uncheckTaskUseCase;
+    private final SetDeadline setDeadlineUseCase;
     private final ShowTasks showTasksUseCase;
 
     public CommandDispatcher(PrintWriter out,
@@ -30,12 +34,14 @@ public final class CommandDispatcher {
                              AddTask addTaskUseCase,
                              CheckTask checkTaskUseCase,
                              UncheckTask uncheckTaskUseCase,
+                             SetDeadline setDeadlineUseCase,
                              ShowTasks showTasksUseCase) {
         this.out = out;
         this.addProjectUseCase = addProjectUseCase;
         this.addTaskUseCase = addTaskUseCase;
         this.checkTaskUseCase = checkTaskUseCase;
         this.uncheckTaskUseCase = uncheckTaskUseCase;
+        this.setDeadlineUseCase = setDeadlineUseCase;
         this.showTasksUseCase = showTasksUseCase;
     }
 
@@ -54,6 +60,9 @@ public final class CommandDispatcher {
                 break;
             case "uncheck":
                 uncheck(commandRest[1]);
+                break;
+            case "deadline":
+                deadline(commandRest[1]);
                 break;
             case "help":
                 help();
@@ -123,6 +132,24 @@ public final class CommandDispatcher {
         }
     }
 
+    private void deadline(String commandLine) {
+        String[] idDate = commandLine.split(" ", 2);
+        String idString = idDate[0];
+        String dateString = idDate[1];
+        try {
+            setDeadlineUseCase.execute(new TaskId(idString), new Deadline(dateString));
+        } catch (TaskNotFoundException e) {
+            out.printf("Could not find a task with an ID of %s.", idString);
+            out.println();
+        } catch (InvalidTaskIdException e) {
+            out.printf("The ID \"%s\" is not valid.", idString);
+            out.println();
+        } catch (InvalidDeadlineException e) {
+            out.printf("The date \"%s\" is not valid.", dateString);
+            out.println();
+        }
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -130,6 +157,7 @@ public final class CommandDispatcher {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date>");
         out.println();
     }
 
