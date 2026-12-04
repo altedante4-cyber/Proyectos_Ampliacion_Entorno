@@ -83,6 +83,7 @@ public final class ApplicationTest {
                         + "  uncheck <task ID>" + NL
                         + "  deadline <task ID> <date>" + NL
                         + "  today" + NL
+                        + "  delete <task ID>" + NL
                         + NL
                         + "> "));
     }
@@ -150,6 +151,24 @@ public final class ApplicationTest {
     public void checks_a_task_by_its_custom_id() {
         assertThat(run("add project Home", "add task Home abc buy milk", "check abc", "show"),
                 is("> > > > Home" + NL + "    [x] abc: buy milk" + NL + NL + "> "));
+    }
+
+    @Test
+    public void deletes_a_task_permanently() {
+        assertThat(run("add project Home", "add task Home abc buy milk", "delete abc", "show"),
+                is("> > > > Home" + NL + NL + "> "));
+    }
+
+    @Test
+    public void cannot_delete_an_unknown_task() {
+        assertThat(run("delete 99"),
+                is("> Could not find a task with an ID of 99." + NL + "> "));
+    }
+
+    @Test
+    public void rejects_deleting_with_an_invalid_id() {
+        assertThat(run("delete a-b"),
+                is("> The ID \"a-b\" is not valid." + NL + "> "));
     }
 
     @Test

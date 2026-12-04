@@ -28,6 +28,17 @@ public final class InMemoryTaskRepository implements TaskRepository {
     }
 
     @Override
+    public void removeTask(TaskId id) {
+        for (Map.Entry<ProjectName, Project> entry : projects.entrySet()) {
+            Project project = entry.getValue();
+            if (project.find(id).isPresent()) {
+                projects.put(entry.getKey(), project.remove(id));
+                return;
+            }
+        }
+    }
+
+    @Override
     public Optional<Project> findProject(ProjectName name) {
         return Optional.ofNullable(projects.get(name));
     }

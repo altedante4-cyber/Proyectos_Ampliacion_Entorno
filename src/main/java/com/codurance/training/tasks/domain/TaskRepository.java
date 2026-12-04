@@ -8,6 +8,8 @@ public interface TaskRepository {
 
     void addTask(ProjectName project, Task task);
 
+    void removeTask(TaskId id);
+
     Optional<Project> findProject(ProjectName name);
 
     Optional<Task> findTask(TaskId id);

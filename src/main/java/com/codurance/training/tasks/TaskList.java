@@ -3,6 +3,7 @@ package com.codurance.training.tasks;
 import com.codurance.training.tasks.application.AddProject;
 import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
+import com.codurance.training.tasks.application.DeleteTask;
 import com.codurance.training.tasks.application.SetDeadline;
 import com.codurance.training.tasks.application.ShowTasks;
 import com.codurance.training.tasks.application.TodayTasks;
@@ -48,6 +49,7 @@ public final class TaskList {
                 new UncheckTask(repository),
                 new SetDeadline(repository),
                 new TodayTasks(repository, clock),
+                new DeleteTask(repository),
                 new ShowTasks(repository));
     }
 

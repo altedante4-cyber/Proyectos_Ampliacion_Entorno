@@ -3,6 +3,7 @@ package com.codurance.training.tasks.infrastructure.console;
 import com.codurance.training.tasks.application.AddProject;
 import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
+import com.codurance.training.tasks.application.DeleteTask;
 import com.codurance.training.tasks.application.SetDeadline;
 import com.codurance.training.tasks.application.ShowTasks;
 import com.codurance.training.tasks.application.TodayTasks;
@@ -30,6 +31,7 @@ public final class CommandDispatcher {
     private final UncheckTask uncheckTaskUseCase;
     private final SetDeadline setDeadlineUseCase;
     private final TodayTasks todayTasksUseCase;
+    private final DeleteTask deleteTaskUseCase;
     private final ShowTasks showTasksUseCase;
 
     public CommandDispatcher(PrintWriter out,
@@ -39,6 +41,7 @@ public final class CommandDispatcher {
                              UncheckTask uncheckTaskUseCase,
                              SetDeadline setDeadlineUseCase,
                              TodayTasks todayTasksUseCase,
+                             DeleteTask deleteTaskUseCase,
                              ShowTasks showTasksUseCase) {
         this.out = out;
         this.addProjectUseCase = addProjectUseCase;
@@ -47,6 +50,7 @@ public final class CommandDispatcher {
         this.uncheckTaskUseCase = uncheckTaskUseCase;
         this.setDeadlineUseCase = setDeadlineUseCase;
         this.todayTasksUseCase = todayTasksUseCase;
+        this.deleteTaskUseCase = deleteTaskUseCase;
         this.showTasksUseCase = showTasksUseCase;
     }
 
@@ -71,6 +75,9 @@ public final class CommandDispatcher {
                 break;
             case "today":
                 today();
+                break;
+            case "delete":
+                delete(commandRest[1]);
                 break;
             case "help":
                 help();
@@ -171,6 +178,18 @@ public final class CommandDispatcher {
         }
     }
 
+    private void delete(String idString) {
+        try {
+            deleteTaskUseCase.execute(new TaskId(idString));
+        } catch (TaskNotFoundException e) {
+            out.printf("Could not find a task with an ID of %s.", idString);
+            out.println();
+        } catch (InvalidTaskIdException e) {
+            out.printf("The ID \"%s\" is not valid.", idString);
+            out.println();
+        }
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -180,6 +199,7 @@ public final class CommandDispatcher {
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
         out.println("  today");
+        out.println("  delete <task ID>");
         out.println();
     }
 
