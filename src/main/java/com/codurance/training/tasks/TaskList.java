@@ -1,5 +1,10 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Task;
+import com.codurance.training.tasks.domain.TaskDescription;
+import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TaskStatus;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -77,7 +82,8 @@ public final class TaskList {
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             out.println(project.getKey());
             for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
+                out.printf("    [%c] %s: %s%n", (task.status() == TaskStatus.DONE ? 'x' : ' '),
+                        task.id(), task.description());
             }
             out.println();
         }
@@ -105,7 +111,7 @@ public final class TaskList {
             out.println();
             return;
         }
-        projectTasks.add(new Task(nextId(), description, false));
+        projectTasks.add(new Task(new TaskId(Long.toString(nextId())), new TaskDescription(description)));
     }
 
     private void check(String idString) {
@@ -117,16 +123,20 @@ public final class TaskList {
     }
 
     private void setDone(String idString, boolean done) {
-        int id = Integer.parseInt(idString);
+        TaskId id = new TaskId(idString);
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             for (Task task : project.getValue()) {
-                if (task.getId() == id) {
-                    task.setDone(done);
+                if (task.id().equals(id)) {
+                    if (done) {
+                        task.markDone();
+                    } else {
+                        task.markPending();
+                    }
                     return;
                 }
             }
         }
-        out.printf("Could not find a task with an ID of %d.", id);
+        out.printf("Could not find a task with an ID of %s.", id);
         out.println();
     }
 
