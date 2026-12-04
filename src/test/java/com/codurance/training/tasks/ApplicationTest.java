@@ -1,13 +1,12 @@
 package com.codurance.training.tasks;
 
 import java.io.BufferedReader;
-import java.io.IOException;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.io.PrintWriter;
-import org.junit.After;
-import org.junit.Before;
+import java.nio.charset.StandardCharsets;
+
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
@@ -15,4 +14,97 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public final class ApplicationTest {
+
+    private static final String NL = lineSeparator();
+
+    @Test
+    public void quits_when_command_is_quit() {
+        assertThat(run(), is("> "));
+    }
+
+    @Test
+    public void shows_nothing_when_there_are_no_projects() {
+        assertThat(run("show"), is("> > "));
+    }
+
+    @Test
+    public void adds_a_project_and_shows_it() {
+        assertThat(run("add project Home", "show"),
+                is("> > Home" + NL + NL + "> "));
+    }
+
+    @Test
+    public void adds_a_task_to_a_project() {
+        assertThat(run("add project Home", "add task Home buy milk", "show"),
+                is("> > > Home" + NL + "    [ ] 1: buy milk" + NL + NL + "> "));
+    }
+
+    @Test
+    public void cannot_add_a_task_to_an_unknown_project() {
+        assertThat(run("add task Home buy milk"),
+                is("> Could not find a project with the name \"Home\"." + NL + "> "));
+    }
+
+    @Test
+    public void checks_a_task() {
+        assertThat(run("add project Home", "add task Home buy milk", "check 1", "show"),
+                is("> > > > Home" + NL + "    [x] 1: buy milk" + NL + NL + "> "));
+    }
+
+    @Test
+    public void unchecks_a_task() {
+        assertThat(run("add project Home", "add task Home buy milk", "check 1", "uncheck 1", "show"),
+                is("> > > > > Home" + NL + "    [ ] 1: buy milk" + NL + NL + "> "));
+    }
+
+    @Test
+    public void cannot_check_an_unknown_task() {
+        assertThat(run("check 99"),
+                is("> Could not find a task with an ID of 99." + NL + "> "));
+    }
+
+    @Test
+    public void reports_an_unknown_command() {
+        assertThat(run("foo"),
+                is("> I don't know what the command \"foo\" is." + NL + "> "));
+    }
+
+    @Test
+    public void shows_the_help() {
+        assertThat(run("help"),
+                is("> Commands:" + NL
+                        + "  show" + NL
+                        + "  add project <project name>" + NL
+                        + "  add task <project name> <task description>" + NL
+                        + "  check <task ID>" + NL
+                        + "  uncheck <task ID>" + NL
+                        + NL
+                        + "> "));
+    }
+
+    @Test
+    public void adding_an_existing_project_replaces_its_tasks() {
+        assertThat(run("add project Home", "add task Home buy milk", "add project Home", "show"),
+                is("> > > > Home" + NL + NL + "> "));
+    }
+
+    private String run(String... lines) {
+        StringBuilder input = new StringBuilder();
+        for (String line : lines) {
+            input.append(line).append(NL);
+        }
+        input.append("quit").append(NL);
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(
+                input.toString().getBytes(StandardCharsets.UTF_8));
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        PrintWriter out = new PrintWriter(outputStream, true);
+
+        TaskList taskList = new TaskList(
+                new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)), out);
+        taskList.run();
+        out.flush();
+
+        return new String(outputStream.toByteArray(), StandardCharsets.UTF_8);
+    }
 }
