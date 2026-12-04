@@ -6,6 +6,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import org.junit.Test;
 
@@ -79,6 +82,7 @@ public final class ApplicationTest {
                         + "  check <task ID>" + NL
                         + "  uncheck <task ID>" + NL
                         + "  deadline <task ID> <date>" + NL
+                        + "  today" + NL
                         + NL
                         + "> "));
     }
@@ -102,12 +106,43 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void shows_only_pending_tasks_due_today() {
+        assertThat(runAt("2026-12-04T10:00:00Z",
+                "add project Home",
+                "add task Home one",
+                "add task Home two",
+                "deadline 1 2026-12-04",
+                "deadline 2 2026-12-05",
+                "today"),
+                is("> > > > > >     [ ] 1: one" + NL + "> "));
+    }
+
+    @Test
+    public void does_not_show_done_tasks_due_today() {
+        assertThat(runAt("2026-12-04T10:00:00Z",
+                "add project Home",
+                "add task Home one",
+                "deadline 1 2026-12-04",
+                "check 1",
+                "today"),
+                is("> > > > > > "));
+    }
+
+    @Test
     public void adding_an_existing_project_replaces_its_tasks() {
         assertThat(run("add project Home", "add task Home buy milk", "add project Home", "show"),
                 is("> > > > Home" + NL + NL + "> "));
     }
 
     private String run(String... lines) {
+        return runWith(Clock.systemDefaultZone(), lines);
+    }
+
+    private String runAt(String instant, String... lines) {
+        return runWith(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC), lines);
+    }
+
+    private String runWith(Clock clock, String... lines) {
         StringBuilder input = new StringBuilder();
         for (String line : lines) {
             input.append(line).append(NL);
@@ -120,7 +155,7 @@ public final class ApplicationTest {
         PrintWriter out = new PrintWriter(outputStream, true);
 
         TaskList taskList = new TaskList(
-                new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)), out);
+                new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)), out, clock);
         taskList.run();
         out.flush();
 

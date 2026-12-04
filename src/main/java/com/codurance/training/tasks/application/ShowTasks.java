@@ -5,7 +5,6 @@ import com.codurance.training.tasks.application.dto.TaskView;
 import com.codurance.training.tasks.domain.Project;
 import com.codurance.training.tasks.domain.Task;
 import com.codurance.training.tasks.domain.TaskRepository;
-import com.codurance.training.tasks.domain.TaskStatus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,10 +28,7 @@ public final class ShowTasks {
     private ProjectView projectView(Project project) {
         List<TaskView> tasks = new ArrayList<>();
         for (Task task : project.tasks()) {
-            tasks.add(new TaskView(
-                    task.id().toString(),
-                    task.description().toString(),
-                    task.status() == TaskStatus.DONE));
+            tasks.add(TaskViewMapper.toView(task));
         }
         return new ProjectView(project.name().toString(), tasks);
     }

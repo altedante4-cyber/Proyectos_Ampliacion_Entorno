@@ -5,6 +5,7 @@ import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
 import com.codurance.training.tasks.application.SetDeadline;
 import com.codurance.training.tasks.application.ShowTasks;
+import com.codurance.training.tasks.application.TodayTasks;
 import com.codurance.training.tasks.application.UncheckTask;
 import com.codurance.training.tasks.domain.TaskRepository;
 import com.codurance.training.tasks.infrastructure.SequentialIdGenerator;
@@ -15,6 +16,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.Clock;
 
 public final class TaskList {
 
@@ -33,6 +35,10 @@ public final class TaskList {
     }
 
     public TaskList(BufferedReader in, PrintWriter out) {
+        this(in, out, Clock.systemDefaultZone());
+    }
+
+    public TaskList(BufferedReader in, PrintWriter out, Clock clock) {
         this.in = in;
         this.out = out;
         TaskRepository repository = new InMemoryTaskRepository();
@@ -42,6 +48,7 @@ public final class TaskList {
                 new CheckTask(repository),
                 new UncheckTask(repository),
                 new SetDeadline(repository),
+                new TodayTasks(repository, clock),
                 new ShowTasks(repository));
     }
 

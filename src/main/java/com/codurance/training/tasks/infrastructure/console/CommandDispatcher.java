@@ -5,6 +5,7 @@ import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
 import com.codurance.training.tasks.application.SetDeadline;
 import com.codurance.training.tasks.application.ShowTasks;
+import com.codurance.training.tasks.application.TodayTasks;
 import com.codurance.training.tasks.application.UncheckTask;
 import com.codurance.training.tasks.application.dto.ProjectView;
 import com.codurance.training.tasks.application.dto.TaskView;
@@ -27,6 +28,7 @@ public final class CommandDispatcher {
     private final CheckTask checkTaskUseCase;
     private final UncheckTask uncheckTaskUseCase;
     private final SetDeadline setDeadlineUseCase;
+    private final TodayTasks todayTasksUseCase;
     private final ShowTasks showTasksUseCase;
 
     public CommandDispatcher(PrintWriter out,
@@ -35,6 +37,7 @@ public final class CommandDispatcher {
                              CheckTask checkTaskUseCase,
                              UncheckTask uncheckTaskUseCase,
                              SetDeadline setDeadlineUseCase,
+                             TodayTasks todayTasksUseCase,
                              ShowTasks showTasksUseCase) {
         this.out = out;
         this.addProjectUseCase = addProjectUseCase;
@@ -42,6 +45,7 @@ public final class CommandDispatcher {
         this.checkTaskUseCase = checkTaskUseCase;
         this.uncheckTaskUseCase = uncheckTaskUseCase;
         this.setDeadlineUseCase = setDeadlineUseCase;
+        this.todayTasksUseCase = todayTasksUseCase;
         this.showTasksUseCase = showTasksUseCase;
     }
 
@@ -63,6 +67,9 @@ public final class CommandDispatcher {
                 break;
             case "deadline":
                 deadline(commandRest[1]);
+                break;
+            case "today":
+                today();
                 break;
             case "help":
                 help();
@@ -150,6 +157,12 @@ public final class CommandDispatcher {
         }
     }
 
+    private void today() {
+        for (TaskView task : todayTasksUseCase.execute()) {
+            out.printf("    [%c] %s: %s%n", task.done() ? 'x' : ' ', task.id(), task.description());
+        }
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -158,6 +171,7 @@ public final class CommandDispatcher {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
+        out.println("  today");
         out.println();
     }
 
