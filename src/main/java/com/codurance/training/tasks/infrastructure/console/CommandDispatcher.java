@@ -5,10 +5,10 @@ import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
 import com.codurance.training.tasks.application.DeleteTask;
 import com.codurance.training.tasks.application.SetDeadline;
-import com.codurance.training.tasks.application.ShowTasks;
+import com.codurance.training.tasks.application.TaskGroupQuery;
 import com.codurance.training.tasks.application.TodayTasks;
 import com.codurance.training.tasks.application.UncheckTask;
-import com.codurance.training.tasks.application.dto.ProjectView;
+import com.codurance.training.tasks.application.dto.TaskGroupView;
 import com.codurance.training.tasks.application.dto.TaskView;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.DuplicateTaskIdException;
@@ -21,6 +21,8 @@ import com.codurance.training.tasks.domain.TaskId;
 import com.codurance.training.tasks.domain.TaskNotFoundException;
 
 import java.io.PrintWriter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class CommandDispatcher {
 
@@ -32,7 +34,7 @@ public final class CommandDispatcher {
     private final SetDeadline setDeadlineUseCase;
     private final TodayTasks todayTasksUseCase;
     private final DeleteTask deleteTaskUseCase;
-    private final ShowTasks showTasksUseCase;
+    private final Map<String, TaskGroupQuery> views;
 
     public CommandDispatcher(PrintWriter out,
                              AddProject addProjectUseCase,
@@ -42,7 +44,7 @@ public final class CommandDispatcher {
                              SetDeadline setDeadlineUseCase,
                              TodayTasks todayTasksUseCase,
                              DeleteTask deleteTaskUseCase,
-                             ShowTasks showTasksUseCase) {
+                             Map<String, TaskGroupQuery> views) {
         this.out = out;
         this.addProjectUseCase = addProjectUseCase;
         this.addTaskUseCase = addTaskUseCase;
@@ -51,15 +53,19 @@ public final class CommandDispatcher {
         this.setDeadlineUseCase = setDeadlineUseCase;
         this.todayTasksUseCase = todayTasksUseCase;
         this.deleteTaskUseCase = deleteTaskUseCase;
-        this.showTasksUseCase = showTasksUseCase;
+        this.views = new LinkedHashMap<>(views);
     }
 
     public void execute(String commandLine) {
         String[] commandRest = commandLine.split(" ", 2);
         String command = commandRest[0];
         switch (command) {
-            case "show":
-                show();
+            case "view":
+                if (commandRest.length < 2) {
+                    error(command);
+                } else {
+                    view(commandRest[1]);
+                }
                 break;
             case "add":
                 add(commandRest[1]);
@@ -88,10 +94,20 @@ public final class CommandDispatcher {
         }
     }
 
-    private void show() {
-        for (ProjectView project : showTasksUseCase.execute()) {
-            out.println(project.name());
-            for (TaskView task : project.tasks()) {
+    private void view(String commandLine) {
+        String[] byType = commandLine.split(" ", 2);
+        if (!byType[0].equals("by") || byType.length < 2) {
+            error("view " + commandLine);
+            return;
+        }
+        TaskGroupQuery query = views.get(byType[1]);
+        if (query == null) {
+            error("view " + commandLine);
+            return;
+        }
+        for (TaskGroupView group : query.execute()) {
+            out.println(group.title());
+            for (TaskView task : group.tasks()) {
                 out.printf("    [%c] %s: %s%n", task.done() ? 'x' : ' ', task.id(), task.description());
             }
             out.println();
@@ -192,7 +208,9 @@ public final class CommandDispatcher {
 
     private void help() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by project");
+        out.println("  view by date");
+        out.println("  view by deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task ID> <task description>");
         out.println("  check <task ID>");

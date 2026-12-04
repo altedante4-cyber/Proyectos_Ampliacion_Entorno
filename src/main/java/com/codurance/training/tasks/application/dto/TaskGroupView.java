@@ -4,18 +4,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public final class ProjectView {
+public final class TaskGroupView {
 
-    private final String name;
+    private final String title;
     private final List<TaskView> tasks;
 
-    public ProjectView(String name, List<TaskView> tasks) {
-        this.name = name;
+    public TaskGroupView(String title, List<TaskView> tasks) {
+        this.title = title;
         this.tasks = new ArrayList<>(tasks);
     }
 
-    public String name() {
-        return name;
+    public String title() {
+        return title;
     }
 
     public List<TaskView> tasks() {

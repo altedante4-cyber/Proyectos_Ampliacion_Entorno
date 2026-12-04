@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.application;
 
+import com.codurance.training.tasks.domain.CreationDate;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Task;
@@ -9,6 +10,8 @@ import com.codurance.training.tasks.domain.TaskNotFoundException;
 import com.codurance.training.tasks.domain.TaskRepository;
 import com.codurance.training.tasks.infrastructure.persistence.InMemoryTaskRepository;
 import org.junit.Test;
+
+import java.time.LocalDate;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -21,7 +24,8 @@ public final class SetDeadlineTest {
         ProjectName project = new ProjectName("Home");
         TaskId id = new TaskId("abc");
         repository.addProject(project);
-        repository.addTask(project, new Task(id, new TaskDescription("buy milk")));
+        repository.addTask(project, new Task(
+                id, new TaskDescription("buy milk"), new CreationDate(LocalDate.of(2026, 12, 4))));
 
         new SetDeadline(repository).execute(id, new Deadline("2026-12-04"));
 

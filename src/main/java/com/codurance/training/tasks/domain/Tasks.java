@@ -2,6 +2,7 @@ package com.codurance.training.tasks.domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +29,20 @@ public final class Tasks implements Iterable<Task> {
 
     public Optional<Task> find(TaskId id) {
         return tasks.stream().filter(task -> task.id().equals(id)).findFirst();
+    }
+
+    public Tasks sortedByCreation() {
+        List<Task> sorted = new ArrayList<>(tasks);
+        sorted.sort(Comparator.comparing(Task::createdOn));
+        return new Tasks(sorted);
+    }
+
+    public Tasks sortedByDeadline() {
+        List<Task> sorted = new ArrayList<>(tasks);
+        sorted.sort(Comparator.comparing(
+                task -> task.deadline().orElse(null),
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return new Tasks(sorted);
     }
 
     @Override

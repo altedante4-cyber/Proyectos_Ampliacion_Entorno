@@ -1,6 +1,7 @@
 package com.codurance.training.tasks.application;
 
 import com.codurance.training.tasks.application.dto.TaskView;
+import com.codurance.training.tasks.domain.CreationDate;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Task;
@@ -12,6 +13,7 @@ import org.junit.Test;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 
@@ -50,7 +52,8 @@ public final class TodayTasksTest {
         if (!repository.findProject(PROJECT).isPresent()) {
             repository.addProject(PROJECT);
         }
-        Task task = new Task(new TaskId(id), new TaskDescription(description));
+        Task task = new Task(
+                new TaskId(id), new TaskDescription(description), new CreationDate(LocalDate.of(2026, 12, 4)));
         if (deadline != null) {
             task.assignDeadline(new Deadline(deadline));
         }

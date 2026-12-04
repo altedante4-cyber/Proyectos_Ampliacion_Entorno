@@ -5,9 +5,12 @@ import com.codurance.training.tasks.application.AddTask;
 import com.codurance.training.tasks.application.CheckTask;
 import com.codurance.training.tasks.application.DeleteTask;
 import com.codurance.training.tasks.application.SetDeadline;
-import com.codurance.training.tasks.application.ShowTasks;
+import com.codurance.training.tasks.application.TaskGroupQuery;
 import com.codurance.training.tasks.application.TodayTasks;
 import com.codurance.training.tasks.application.UncheckTask;
+import com.codurance.training.tasks.application.ViewByDate;
+import com.codurance.training.tasks.application.ViewByDeadline;
+import com.codurance.training.tasks.application.ViewByProject;
 import com.codurance.training.tasks.domain.TaskRepository;
 import com.codurance.training.tasks.infrastructure.console.CommandDispatcher;
 import com.codurance.training.tasks.infrastructure.persistence.InMemoryTaskRepository;
@@ -17,6 +20,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.time.Clock;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class TaskList {
 
@@ -44,13 +49,21 @@ public final class TaskList {
         TaskRepository repository = new InMemoryTaskRepository();
         this.dispatcher = new CommandDispatcher(out,
                 new AddProject(repository),
-                new AddTask(repository),
+                new AddTask(repository, clock),
                 new CheckTask(repository),
                 new UncheckTask(repository),
                 new SetDeadline(repository),
                 new TodayTasks(repository, clock),
                 new DeleteTask(repository),
-                new ShowTasks(repository));
+                views(repository));
+    }
+
+    private static Map<String, TaskGroupQuery> views(TaskRepository repository) {
+        Map<String, TaskGroupQuery> views = new LinkedHashMap<>();
+        views.put("project", new ViewByProject(repository));
+        views.put("date", new ViewByDate(repository));
+        views.put("deadline", new ViewByDeadline(repository));
+        return views;
     }
 
     public void run() {

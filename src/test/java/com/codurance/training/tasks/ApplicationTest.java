@@ -27,18 +27,18 @@ public final class ApplicationTest {
 
     @Test
     public void shows_nothing_when_there_are_no_projects() {
-        assertThat(run("show"), is("> > "));
+        assertThat(run("view by project"), is("> > "));
     }
 
     @Test
     public void adds_a_project_and_shows_it() {
-        assertThat(run("add project Home", "show"),
+        assertThat(run("add project Home", "view by project"),
                 is("> > Home" + NL + NL + "> "));
     }
 
     @Test
     public void adds_a_task_to_a_project() {
-        assertThat(run("add project Home", "add task Home 1 buy milk", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "view by project"),
                 is("> > > Home" + NL + "    [ ] 1: buy milk" + NL + NL + "> "));
     }
 
@@ -50,13 +50,13 @@ public final class ApplicationTest {
 
     @Test
     public void checks_a_task() {
-        assertThat(run("add project Home", "add task Home 1 buy milk", "check 1", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "check 1", "view by project"),
                 is("> > > > Home" + NL + "    [x] 1: buy milk" + NL + NL + "> "));
     }
 
     @Test
     public void unchecks_a_task() {
-        assertThat(run("add project Home", "add task Home 1 buy milk", "check 1", "uncheck 1", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "check 1", "uncheck 1", "view by project"),
                 is("> > > > > Home" + NL + "    [ ] 1: buy milk" + NL + NL + "> "));
     }
 
@@ -76,7 +76,9 @@ public final class ApplicationTest {
     public void shows_the_help() {
         assertThat(run("help"),
                 is("> Commands:" + NL
-                        + "  show" + NL
+                        + "  view by project" + NL
+                        + "  view by date" + NL
+                        + "  view by deadline" + NL
                         + "  add project <project name>" + NL
                         + "  add task <project name> <task ID> <task description>" + NL
                         + "  check <task ID>" + NL
@@ -131,7 +133,7 @@ public final class ApplicationTest {
 
     @Test
     public void adds_a_task_with_a_custom_alphanumeric_id() {
-        assertThat(run("add project Home", "add task Home abc123 buy milk", "show"),
+        assertThat(run("add project Home", "add task Home abc123 buy milk", "view by project"),
                 is("> > > Home" + NL + "    [ ] abc123: buy milk" + NL + NL + "> "));
     }
 
@@ -149,13 +151,13 @@ public final class ApplicationTest {
 
     @Test
     public void checks_a_task_by_its_custom_id() {
-        assertThat(run("add project Home", "add task Home abc buy milk", "check abc", "show"),
+        assertThat(run("add project Home", "add task Home abc buy milk", "check abc", "view by project"),
                 is("> > > > Home" + NL + "    [x] abc: buy milk" + NL + NL + "> "));
     }
 
     @Test
     public void deletes_a_task_permanently() {
-        assertThat(run("add project Home", "add task Home abc buy milk", "delete abc", "show"),
+        assertThat(run("add project Home", "add task Home abc buy milk", "delete abc", "view by project"),
                 is("> > > > Home" + NL + NL + "> "));
     }
 
@@ -172,8 +174,47 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void views_tasks_by_creation_date() {
+        assertThat(runAt("2026-12-04T10:00:00Z",
+                "add project Home",
+                "add task Home 1 one",
+                "add task Home 2 two",
+                "view by date"),
+                is("> > > > 2026-12-04" + NL
+                        + "    [ ] 1: one" + NL
+                        + "    [ ] 2: two" + NL
+                        + NL
+                        + "> "));
+    }
+
+    @Test
+    public void views_tasks_by_deadline() {
+        assertThat(runAt("2026-12-04T10:00:00Z",
+                "add project Home",
+                "add task Home 1 one",
+                "add task Home 2 two",
+                "add task Home 3 three",
+                "deadline 1 2026-12-04",
+                "deadline 2 2026-12-05",
+                "view by deadline"),
+                is("> > > > > > > 2026-12-04" + NL
+                        + "    [ ] 1: one" + NL + NL
+                        + "2026-12-05" + NL
+                        + "    [ ] 2: two" + NL + NL
+                        + "No deadline" + NL
+                        + "    [ ] 3: three" + NL + NL
+                        + "> "));
+    }
+
+    @Test
+    public void reports_an_unknown_view() {
+        assertThat(run("view by foo"),
+                is("> I don't know what the command \"view by foo\" is." + NL + "> "));
+    }
+
+    @Test
     public void adding_an_existing_project_replaces_its_tasks() {
-        assertThat(run("add project Home", "add task Home 1 buy milk", "add project Home", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "add project Home", "view by project"),
                 is("> > > > Home" + NL + NL + "> "));
     }
 

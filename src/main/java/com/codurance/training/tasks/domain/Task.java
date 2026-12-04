@@ -6,12 +6,14 @@ public final class Task {
 
     private final TaskId id;
     private final TaskDescription description;
+    private final CreationDate createdOn;
     private TaskStatus status;
     private Deadline deadline;
 
-    public Task(TaskId id, TaskDescription description) {
+    public Task(TaskId id, TaskDescription description, CreationDate createdOn) {
         this.id = id;
         this.description = description;
+        this.createdOn = createdOn;
         this.status = TaskStatus.PENDING;
     }
 
@@ -21,6 +23,10 @@ public final class Task {
 
     public TaskDescription description() {
         return description;
+    }
+
+    public CreationDate createdOn() {
+        return createdOn;
     }
 
     public TaskStatus status() {

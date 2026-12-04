@@ -18,6 +18,16 @@ public final class Projects implements Iterable<Project> {
         return projects.stream().filter(project -> project.name().equals(name)).findFirst();
     }
 
+    public Tasks tasks() {
+        List<Task> all = new ArrayList<>();
+        for (Project project : projects) {
+            for (Task task : project.tasks()) {
+                all.add(task);
+            }
+        }
+        return new Tasks(all);
+    }
+
     @Override
     public Iterator<Project> iterator() {
         return Collections.unmodifiableList(projects).iterator();
