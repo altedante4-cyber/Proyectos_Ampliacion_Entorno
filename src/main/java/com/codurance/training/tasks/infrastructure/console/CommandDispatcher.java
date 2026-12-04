@@ -1,0 +1,140 @@
+package com.codurance.training.tasks.infrastructure.console;
+
+import com.codurance.training.tasks.application.AddProject;
+import com.codurance.training.tasks.application.AddTask;
+import com.codurance.training.tasks.application.CheckTask;
+import com.codurance.training.tasks.application.ShowTasks;
+import com.codurance.training.tasks.application.UncheckTask;
+import com.codurance.training.tasks.application.dto.ProjectView;
+import com.codurance.training.tasks.application.dto.TaskView;
+import com.codurance.training.tasks.domain.InvalidTaskIdException;
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.ProjectNotFoundException;
+import com.codurance.training.tasks.domain.TaskDescription;
+import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TaskNotFoundException;
+
+import java.io.PrintWriter;
+
+public final class CommandDispatcher {
+
+    private final PrintWriter out;
+    private final AddProject addProjectUseCase;
+    private final AddTask addTaskUseCase;
+    private final CheckTask checkTaskUseCase;
+    private final UncheckTask uncheckTaskUseCase;
+    private final ShowTasks showTasksUseCase;
+
+    public CommandDispatcher(PrintWriter out,
+                             AddProject addProjectUseCase,
+                             AddTask addTaskUseCase,
+                             CheckTask checkTaskUseCase,
+                             UncheckTask uncheckTaskUseCase,
+                             ShowTasks showTasksUseCase) {
+        this.out = out;
+        this.addProjectUseCase = addProjectUseCase;
+        this.addTaskUseCase = addTaskUseCase;
+        this.checkTaskUseCase = checkTaskUseCase;
+        this.uncheckTaskUseCase = uncheckTaskUseCase;
+        this.showTasksUseCase = showTasksUseCase;
+    }
+
+    public void execute(String commandLine) {
+        String[] commandRest = commandLine.split(" ", 2);
+        String command = commandRest[0];
+        switch (command) {
+            case "show":
+                show();
+                break;
+            case "add":
+                add(commandRest[1]);
+                break;
+            case "check":
+                check(commandRest[1]);
+                break;
+            case "uncheck":
+                uncheck(commandRest[1]);
+                break;
+            case "help":
+                help();
+                break;
+            default:
+                error(command);
+                break;
+        }
+    }
+
+    private void show() {
+        for (ProjectView project : showTasksUseCase.execute()) {
+            out.println(project.name());
+            for (TaskView task : project.tasks()) {
+                out.printf("    [%c] %s: %s%n", task.done() ? 'x' : ' ', task.id(), task.description());
+            }
+            out.println();
+        }
+    }
+
+    private void add(String commandLine) {
+        String[] subcommandRest = commandLine.split(" ", 2);
+        String subcommand = subcommandRest[0];
+        if (subcommand.equals("project")) {
+            addProject(subcommandRest[1]);
+        } else if (subcommand.equals("task")) {
+            String[] projectTask = subcommandRest[1].split(" ", 2);
+            addTask(projectTask[0], projectTask[1]);
+        }
+    }
+
+    private void addProject(String name) {
+        addProjectUseCase.execute(new ProjectName(name));
+    }
+
+    private void addTask(String projectName, String description) {
+        try {
+            addTaskUseCase.execute(new ProjectName(projectName), new TaskDescription(description));
+        } catch (ProjectNotFoundException e) {
+            out.printf("Could not find a project with the name \"%s\".", projectName);
+            out.println();
+        }
+    }
+
+    private void check(String idString) {
+        setDone(idString, true);
+    }
+
+    private void uncheck(String idString) {
+        setDone(idString, false);
+    }
+
+    private void setDone(String idString, boolean done) {
+        try {
+            TaskId id = new TaskId(idString);
+            if (done) {
+                checkTaskUseCase.execute(id);
+            } else {
+                uncheckTaskUseCase.execute(id);
+            }
+        } catch (TaskNotFoundException e) {
+            out.printf("Could not find a task with an ID of %s.", idString);
+            out.println();
+        } catch (InvalidTaskIdException e) {
+            out.printf("The ID \"%s\" is not valid.", idString);
+            out.println();
+        }
+    }
+
+    private void help() {
+        out.println("Commands:");
+        out.println("  show");
+        out.println("  add project <project name>");
+        out.println("  add task <project name> <task description>");
+        out.println("  check <task ID>");
+        out.println("  uncheck <task ID>");
+        out.println();
+    }
+
+    private void error(String command) {
+        out.printf("I don't know what the command \"%s\" is.", command);
+        out.println();
+    }
+}
