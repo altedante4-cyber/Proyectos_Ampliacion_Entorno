@@ -8,7 +8,6 @@ import com.codurance.training.tasks.application.ShowTasks;
 import com.codurance.training.tasks.application.TodayTasks;
 import com.codurance.training.tasks.application.UncheckTask;
 import com.codurance.training.tasks.domain.TaskRepository;
-import com.codurance.training.tasks.infrastructure.SequentialIdGenerator;
 import com.codurance.training.tasks.infrastructure.console.CommandDispatcher;
 import com.codurance.training.tasks.infrastructure.persistence.InMemoryTaskRepository;
 
@@ -44,7 +43,7 @@ public final class TaskList {
         TaskRepository repository = new InMemoryTaskRepository();
         this.dispatcher = new CommandDispatcher(out,
                 new AddProject(repository),
-                new AddTask(repository, new SequentialIdGenerator()),
+                new AddTask(repository),
                 new CheckTask(repository),
                 new UncheckTask(repository),
                 new SetDeadline(repository),

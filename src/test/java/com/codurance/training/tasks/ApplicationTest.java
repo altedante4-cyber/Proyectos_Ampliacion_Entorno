@@ -38,25 +38,25 @@ public final class ApplicationTest {
 
     @Test
     public void adds_a_task_to_a_project() {
-        assertThat(run("add project Home", "add task Home buy milk", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "show"),
                 is("> > > Home" + NL + "    [ ] 1: buy milk" + NL + NL + "> "));
     }
 
     @Test
     public void cannot_add_a_task_to_an_unknown_project() {
-        assertThat(run("add task Home buy milk"),
+        assertThat(run("add task Home 1 buy milk"),
                 is("> Could not find a project with the name \"Home\"." + NL + "> "));
     }
 
     @Test
     public void checks_a_task() {
-        assertThat(run("add project Home", "add task Home buy milk", "check 1", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "check 1", "show"),
                 is("> > > > Home" + NL + "    [x] 1: buy milk" + NL + NL + "> "));
     }
 
     @Test
     public void unchecks_a_task() {
-        assertThat(run("add project Home", "add task Home buy milk", "check 1", "uncheck 1", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "check 1", "uncheck 1", "show"),
                 is("> > > > > Home" + NL + "    [ ] 1: buy milk" + NL + NL + "> "));
     }
 
@@ -78,7 +78,7 @@ public final class ApplicationTest {
                 is("> Commands:" + NL
                         + "  show" + NL
                         + "  add project <project name>" + NL
-                        + "  add task <project name> <task description>" + NL
+                        + "  add task <project name> <task ID> <task description>" + NL
                         + "  check <task ID>" + NL
                         + "  uncheck <task ID>" + NL
                         + "  deadline <task ID> <date>" + NL
@@ -89,7 +89,7 @@ public final class ApplicationTest {
 
     @Test
     public void assigns_a_deadline_to_an_existing_task() {
-        assertThat(run("add project Home", "add task Home buy milk", "deadline 1 2026-12-04"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "deadline 1 2026-12-04"),
                 is("> > > > "));
     }
 
@@ -101,7 +101,7 @@ public final class ApplicationTest {
 
     @Test
     public void reports_an_invalid_deadline() {
-        assertThat(run("add project Home", "add task Home buy milk", "deadline 1 04/12/2026"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "deadline 1 04/12/2026"),
                 is("> > > The date \"04/12/2026\" is not valid." + NL + "> "));
     }
 
@@ -109,8 +109,8 @@ public final class ApplicationTest {
     public void shows_only_pending_tasks_due_today() {
         assertThat(runAt("2026-12-04T10:00:00Z",
                 "add project Home",
-                "add task Home one",
-                "add task Home two",
+                "add task Home 1 one",
+                "add task Home 2 two",
                 "deadline 1 2026-12-04",
                 "deadline 2 2026-12-05",
                 "today"),
@@ -121,7 +121,7 @@ public final class ApplicationTest {
     public void does_not_show_done_tasks_due_today() {
         assertThat(runAt("2026-12-04T10:00:00Z",
                 "add project Home",
-                "add task Home one",
+                "add task Home 1 one",
                 "deadline 1 2026-12-04",
                 "check 1",
                 "today"),
@@ -129,8 +129,32 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void adds_a_task_with_a_custom_alphanumeric_id() {
+        assertThat(run("add project Home", "add task Home abc123 buy milk", "show"),
+                is("> > > Home" + NL + "    [ ] abc123: buy milk" + NL + NL + "> "));
+    }
+
+    @Test
+    public void rejects_a_duplicate_id() {
+        assertThat(run("add project Home", "add task Home abc one", "add task Home abc two"),
+                is("> > > A task with an ID of abc already exists." + NL + "> "));
+    }
+
+    @Test
+    public void rejects_an_id_with_special_characters() {
+        assertThat(run("add project Home", "add task Home a-b one"),
+                is("> > The ID \"a-b\" is not valid." + NL + "> "));
+    }
+
+    @Test
+    public void checks_a_task_by_its_custom_id() {
+        assertThat(run("add project Home", "add task Home abc buy milk", "check abc", "show"),
+                is("> > > > Home" + NL + "    [x] abc: buy milk" + NL + NL + "> "));
+    }
+
+    @Test
     public void adding_an_existing_project_replaces_its_tasks() {
-        assertThat(run("add project Home", "add task Home buy milk", "add project Home", "show"),
+        assertThat(run("add project Home", "add task Home 1 buy milk", "add project Home", "show"),
                 is("> > > > Home" + NL + NL + "> "));
     }
 

@@ -10,6 +10,7 @@ import com.codurance.training.tasks.application.UncheckTask;
 import com.codurance.training.tasks.application.dto.ProjectView;
 import com.codurance.training.tasks.application.dto.TaskView;
 import com.codurance.training.tasks.domain.Deadline;
+import com.codurance.training.tasks.domain.DuplicateTaskIdException;
 import com.codurance.training.tasks.domain.InvalidDeadlineException;
 import com.codurance.training.tasks.domain.InvalidTaskIdException;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -96,8 +97,8 @@ public final class CommandDispatcher {
         if (subcommand.equals("project")) {
             addProject(subcommandRest[1]);
         } else if (subcommand.equals("task")) {
-            String[] projectTask = subcommandRest[1].split(" ", 2);
-            addTask(projectTask[0], projectTask[1]);
+            String[] projectIdDescription = subcommandRest[1].split(" ", 3);
+            addTask(projectIdDescription[0], projectIdDescription[1], projectIdDescription[2]);
         }
     }
 
@@ -105,11 +106,18 @@ public final class CommandDispatcher {
         addProjectUseCase.execute(new ProjectName(name));
     }
 
-    private void addTask(String projectName, String description) {
+    private void addTask(String projectName, String idString, String description) {
         try {
-            addTaskUseCase.execute(new ProjectName(projectName), new TaskDescription(description));
+            addTaskUseCase.execute(
+                    new ProjectName(projectName), new TaskId(idString), new TaskDescription(description));
         } catch (ProjectNotFoundException e) {
             out.printf("Could not find a project with the name \"%s\".", projectName);
+            out.println();
+        } catch (InvalidTaskIdException e) {
+            out.printf("The ID \"%s\" is not valid.", idString);
+            out.println();
+        } catch (DuplicateTaskIdException e) {
+            out.printf("A task with an ID of %s already exists.", idString);
             out.println();
         }
     }
@@ -167,7 +175,7 @@ public final class CommandDispatcher {
         out.println("Commands:");
         out.println("  show");
         out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> <task ID> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
